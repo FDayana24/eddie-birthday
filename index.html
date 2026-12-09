@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORK IN PROGRESS // RUSYDI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #111110;
+            --canvas-card: #1a1917;
+            --carhartt-amber: #d98a2b;
+            --carhartt-brown: #8c5828;
+            --off-white: #ece8df;
+            --muted-gray: #8a857c;
+            --border-line: #33302b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(#262420 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--off-white);
+            font-family: 'Space Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-x: hidden;
+        }
+
+        .garment-tag {
+            width: 100%;
+            max-width: 560px;
+            background: var(--canvas-card);
+            border: 2px solid var(--border-line);
+            position: relative;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .garment-tag::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border: 1px dashed #3d3932;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-line);
+            padding-bottom: 14px;
+            margin-bottom: 22px;
+            font-size: 0.72rem;
+            color: var(--muted-gray);
+            letter-spacing: 0.08em;
+        }
+
+        .woven-patch {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #e8e2d5;
+            color: #141312;
+            padding: 8px 14px;
+            border: 2px solid #141312;
+            box-shadow: 3px 3px 0px var(--carhartt-amber);
+            margin-bottom: 22px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .patch-icon {
+            width: 18px;
+            height: 18px;
+            background: var(--carhartt-amber);
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.1rem, 6vw, 2.9rem);
+            font-weight: 800;
+            line-height: 1.02;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .aka {
+            color: var(--carhartt-amber);
+            font-size: 0.88rem;
+            margin-bottom: 24px;
+            letter-spacing: 0.05em;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            border-top: 1px solid var(--border-line);
+            border-bottom: 1px solid var(--border-line);
+            padding: 16px 0;
+            margin-bottom: 22px;
+            font-size: 0.78rem;
+        }
+
+        .spec-item span {
+            display: block;
+            color: var(--muted-gray);
+            font-size: 0.68rem;
+            margin-bottom: 3px;
+        }
+
+        .message-box {
+            background: #141311;
+            border-left: 3px solid var(--carhartt-amber);
+            padding: 16px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: #d6d1c7;
+            margin-bottom: 24px;
+        }
+
+        .signature {
+            margin-top: 12px;
+            color: var(--carhartt-amber);
+            font-weight: 700;
+        }
+
+        .care-instructions {
+            font-size: 0.7rem;
+            color: var(--muted-gray);
+            line-height: 1.5;
+            border-top: 1px dashed var(--border-line);
+            padding-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-drop {
+            background: var(--carhartt-amber);
+            color: #111110;
+            border: none;
+            padding: 11px 16px;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-drop:hover {
+            background: #eb9b38;
+            transform: translateY(-2px);
+        }
+
+        .spotify-box {
+            display: none;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-line);
+            animation: fadeIn 0.7s ease forwards;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            color: var(--carhartt-amber);
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .archive-section {
+            display: none;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border-line);
+            animation: fadeIn 0.7s ease forwards;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .photo-card {
+            background: #141311;
+            border: 1px solid var(--border-line);
+            padding: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--carhartt-amber);
+        }
+
+        .photo-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 8px;
+            filter: contrast(1.04);
+        }
+
+        .photo-caption {
+            font-size: 0.68rem;
+            color: var(--muted-gray);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 9, 0.92);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .lightbox img {
+            display: block;
+            max-width: 90%;
+            max-height: 75vh;
+            margin: 0 auto 12px;
+            border: 2px solid var(--carhartt-amber);
+            object-fit: contain;
+        }
+
+        .lightbox-caption {
+            font-size: 0.85rem;
+            color: var(--off-white);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .lightbox-close {
+            background: var(--carhartt-amber);
+            color: #111110;
+            border: none;
+            padding: 8px 16px;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="garment-tag">
+        <div class="top-bar">
+            <span>LOT NO. // BDAY-EDITION</span>
+            <span>HEAVYWEIGHT EDITION</span>
+        </div>
+
+        <div class="woven-patch">
+            <span class="patch-icon"></span>
+            <span>WORK IN PROGRESS // RUSYDI</span>
+        </div>
+
+        <h1>HAPPY BIRTHDAY,<br>RUSYDI.</h1>
+        <div class="aka">AKA: EDDIE // JAJA</div>
+
+        <div class="spec-grid">
+            <div class="spec-item">
+                <span>FABRIC / BUILD</span>
+                100% ORIGINAL. ZERO REPS.
+            </div>
+            <div class="spec-item">
+                <span>FIT & AESTHETIC</span>
+                DETROIT JACKET & DOUBLE KNEE
+            </div>
+            <div class="spec-item">
+                <span>DURABILITY</span>
+                BUILT TO OUTLAST EVERY TREND
+            </div>
+            <div class="spec-item">
+                <span>STATUS</span>
+                NEW SEASON UNLOCKED
+            </div>
+        </div>
+
+        <div class="message-box">
+            <p>Yo Eddie / Jaja — happy birthday, bro. Wishing you a solid year ahead with clean fits, heavy wins, good health, and zero stress. Keep doing your thing and leveling up.</p>
+            <p class="signature">~ your sister</p>
+        </div>
+
+        <div class="care-instructions">
+            <div>
+                CARE: MACHINE WASH COLD.<br>
+                DO NOT FADE. STAY AUTHENTIC.
+            </div>
+            <button class="btn-drop" id="dropBtn" onclick="claimDrop()">CLAIM BDAY DROP</button>
+        </div>
+
+        <!-- Spotify Track (Revealed when drop is claimed) -->
+        <div class="spotify-box" id="spotifyBox">
+            <div class="section-label">
+                <span>>> SOUNDTRACK UNLOCKED</span>
+                <span>TAP PLAY</span>
+            </div>
+            <iframe
+                data-testid="embed-iframe"
+                style="border-radius:12px"
+                src="https://open.spotify.com/embed/track/7pBzCp7qNLlsH6rzEFkSwN?utm_source=generator&si=9d6459ef615848be"
+                width="100%"
+                height="152"
+                frameBorder="0"
+                allowfullscreen=""
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy">
+            </iframe>
+        </div>
+
+        <!-- Photo Archive (Revealed when drop is claimed) -->
+        <div class="archive-section" id="archiveSection">
+            <div class="section-label">
+                <span>>> ARCHIVE UNLOCKED // LOOKBOOK</span>
+                <span>TAP PHOTO TO ZOOM</span>
+            </div>
+            <div class="photo-grid">
+                <div class="photo-card" onclick="openLightbox('pic1.jpeg', 'MEMORY 1 // DAY ONE')">
+                    <img src="pic1.jpeg" alt="Memory 1">
+                    <div class="photo-caption"><span>MEMORY 1</span><span>DAY ONE</span></div>
+                </div>
+                <div class="photo-card" onclick="openLightbox('pic2.jpeg', 'MEMORY 2 // FIT CHECK')">
+                    <img src="pic2.jpeg" alt="Memory 2">
+                    <div class="photo-caption"><span>MEMORY 2</span><span>FIT CHECK</span></div>
+                </div>
+                <div class="photo-card" onclick="openLightbox('pic3.jpeg', 'MEMORY 3 // GOOD TIMES')">
+                    <img src="pic3.jpeg" alt="Memory 3">
+                    <div class="photo-caption"><span>MEMORY 3</span><span>GOOD TIMES</span></div>
+                </div>
+                <div class="photo-card" onclick="openLightbox('pic4.jpeg', 'MEMORY 4 // LEGEND')">
+                    <img src="pic4.jpeg" alt="Memory 4">
+                    <div class="photo-caption"><span>MEMORY 4</span><span>LEGEND</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Zoomed Memory">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <button class="lightbox-close">CLOSE [X]</button>
+    </div>
+
+    <script>
+        function claimDrop() {
+            const spotifyBox = document.getElementById('spotifyBox');
+            const archive = document.getElementById('archiveSection');
+            spotifyBox.style.display = 'block';
+            archive.style.display = 'block';
+
+            const btn = document.getElementById('dropBtn');
+            btn.textContent = 'DROP CLAIMED ✓';
+            btn.style.background = '#ece8df';
+
+            confetti({
+                particleCount: 70,
+                spread: 65,
+                origin: { y: 0.7 },
+                colors: ['#d98a2b', '#ece8df', '#8c5828']
+            });
+
+            setTimeout(() => {
+                spotifyBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 200);
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
